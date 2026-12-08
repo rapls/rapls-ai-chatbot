@@ -33,7 +33,7 @@ if (!defined('ABSPATH')) {
                 sprintf(
                     /* translators: %s: link to Pro page */
                     esc_html__('Unlock analytics, lead capture, scenarios, and more with %s.', 'rapls-ai-chatbot'),
-                    '<a href="' . esc_url(raplsaich_utm_url(RAPLSAICH_PRO_URL, 'settings', 'dashboard')) . '" target="_blank" rel="noopener noreferrer">Pro</a>'
+                    '<a href="' . esc_url(raplsaich_utm_url(raplsaich_pro_url(), 'settings', 'dashboard')) . '" target="_blank" rel="noopener noreferrer">Pro</a>'
                 ),
                 ['a' => ['href' => true, 'target' => true, 'rel' => true]]
             );

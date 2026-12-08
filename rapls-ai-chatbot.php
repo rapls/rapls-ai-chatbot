@@ -42,7 +42,20 @@ define('RAPLSAICH_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('RAPLSAICH_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('RAPLSAICH_PLUGIN_BASENAME', plugin_basename(__FILE__));
 // The Pro product page. Every link to it uses this constant.
-define('RAPLSAICH_PRO_URL', 'https://raplsworks.com/plugins/rapls-ai-chatbot-pro/');
+// The English page. In the admin, use raplsaich_pro_url(), which picks the
+// page in the administrator's own language.
+define('RAPLSAICH_PRO_URL', 'https://raplsworks.com/rapls-ai-chatbot-en/');
+
+/**
+ * The Pro page on raplsworks.com, in the administrator's language.
+ *
+ * @return string
+ */
+function raplsaich_pro_url() {
+    return (0 === strpos((string) get_user_locale(), 'ja'))
+        ? 'https://raplsworks.com/rapls-ai-chatbot-ja/'
+        : RAPLSAICH_PRO_URL;
+}
 
 /**
  * Tag a raplsworks.com link so a visit from inside the plugin can be told
@@ -554,7 +567,7 @@ function raplsaich_plugin_row_meta($plugin_meta, $plugin_file)
      * @param bool $show Default true.
      */
     if (!raplsaich_is_pro_active() && apply_filters('raplsaich_show_pro_row_link', true)) {
-        $pro_url = raplsaich_utm_url(RAPLSAICH_PRO_URL, 'plugin-row');
+        $pro_url = raplsaich_utm_url(raplsaich_pro_url(), 'plugin-row');
         $plugin_meta[] = '<a href="' . esc_url($pro_url) . '" target="_blank" rel="noopener noreferrer">' .
             esc_html__('Pro', 'rapls-ai-chatbot') . '</a>';
     }
