@@ -4,7 +4,7 @@ Contributors: rapls
 Tags: ai chatbot, rag, chatbot, chatgpt, mcp
 Requires at least: 6.3
 Tested up to: 7.1
-Stable tag: 1.25.3
+Stable tag: 1.25.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -267,6 +267,11 @@ You can disable these features in the plugin settings:
 
 == Changelog ==
 
+= 1.25.4 =
+* Fixed: the "Pro" link in this plugin's row on the Plugins screen opened the English download page whatever your language was. It went through an old address that was redirected.
+* Changed: every link to the Pro page now opens the page in Japanese when your own WordPress language is Japanese, and in English otherwise, without a redirect.
+* Changed: links from the plugin to raplsworks.com (the Pro page and the manuals) carry a tag saying which link was followed. The plugin itself sends nothing because of this.
+
 = 1.25.3 =
 * Changed: Rapls AI Chatbot runs on PHP 7.4 and later again. 1.25.2 required PHP 8.2; the code itself works on 7.4. PHP 8.2 or later is still recommended, because 7.4, 8.0 and 8.1 no longer receive security fixes.
 * Fixed: with MCP turned on, the WordPress Abilities API could not run the tools that take no input, such as get-site-info. A call without input was rejected as "input is not of type object". Tools whose input is all optional now accept a call without one.
@@ -358,6 +363,9 @@ You can disable these features in the plugin settings:
 The changes in 1.20.5 and earlier are listed in the [1.20.5 readme](https://plugins.trac.wordpress.org/browser/rapls-ai-chatbot/tags/1.20.5/readme.txt).
 
 == Upgrade Notice ==
+
+= 1.25.4 =
+Links to the Pro page and the manuals open the right page for your language. Nothing changes in how the chatbot works.
 
 = 1.25.3 =
 Runs on PHP 7.4 and later again, lets MCP clients run tools that take no input, and shows why a knowledge file could not be imported.
