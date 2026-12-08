@@ -20,8 +20,8 @@ if (!defined('ABSPATH')) {
             ? 'https://raplsworks.com/rapls-ai-chatbot-manual-pro-ja/'
             : 'https://raplsworks.com/rapls-ai-chatbot-manual-pro-en/';
         ?>
-        <a href="<?php echo esc_url($free_docs); ?>" target="_blank" rel="noopener noreferrer" class="page-title-action"><?php esc_html_e('Free Docs', 'rapls-ai-chatbot'); ?></a>
-        <a href="<?php echo esc_url($pro_docs); ?>" target="_blank" rel="noopener noreferrer" class="page-title-action"><?php esc_html_e('Pro Docs', 'rapls-ai-chatbot'); ?></a>
+        <a href="<?php echo esc_url(raplsaich_utm_url($free_docs, 'settings', 'manual')); ?>" target="_blank" rel="noopener noreferrer" class="page-title-action"><?php esc_html_e('Free Docs', 'rapls-ai-chatbot'); ?></a>
+        <a href="<?php echo esc_url(raplsaich_utm_url($pro_docs, 'settings', 'manual')); ?>" target="_blank" rel="noopener noreferrer" class="page-title-action"><?php esc_html_e('Pro Docs', 'rapls-ai-chatbot'); ?></a>
     </h1>
 
     <?php if (!raplsaich_is_pro_active()): ?>
@@ -33,7 +33,7 @@ if (!defined('ABSPATH')) {
                 sprintf(
                     /* translators: %s: link to Pro page */
                     esc_html__('Unlock analytics, lead capture, scenarios, and more with %s.', 'rapls-ai-chatbot'),
-                    '<a href="' . esc_url(RAPLSAICH_PRO_URL) . '" target="_blank" rel="noopener noreferrer">Pro</a>'
+                    '<a href="' . esc_url(raplsaich_utm_url(RAPLSAICH_PRO_URL, 'settings', 'dashboard')) . '" target="_blank" rel="noopener noreferrer">Pro</a>'
                 ),
                 ['a' => ['href' => true, 'target' => true, 'rel' => true]]
             );

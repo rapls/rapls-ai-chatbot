@@ -45,6 +45,29 @@ define('RAPLSAICH_PLUGIN_BASENAME', plugin_basename(__FILE__));
 define('RAPLSAICH_PRO_URL', 'https://raplsworks.com/plugins/rapls-ai-chatbot-pro/');
 
 /**
+ * Tag a raplsworks.com link so a visit from inside the plugin can be told
+ * apart in the site's analytics. Nothing is sent: the tags are part of the
+ * link the administrator chooses to follow, and name only where it sits.
+ * Only for raplsworks.com -- never WordPress.org, GitHub or anyone else.
+ *
+ * @param string $url     raplsworks.com URL (an existing query string is kept).
+ * @param string $medium  Where the link sits: settings, plugin-row, ...
+ * @param string $content Which of several links in the same place, if any.
+ * @return string Unescaped; pass it through esc_url() on output.
+ */
+function raplsaich_utm_url($url, $medium, $content = '') {
+    $args = [
+        'utm_source'   => 'plugin',
+        'utm_medium'   => $medium,
+        'utm_campaign' => 'rapls-ai-chatbot',
+    ];
+    if ('' !== $content) {
+        $args['utm_content'] = $content;
+    }
+    return add_query_arg($args, $url);
+}
+
+/**
  * Plugin activation handler
  *
  * @param bool $network_wide True when Network Activated on multisite.
@@ -531,14 +554,7 @@ function raplsaich_plugin_row_meta($plugin_meta, $plugin_file)
      * @param bool $show Default true.
      */
     if (!raplsaich_is_pro_active() && apply_filters('raplsaich_show_pro_row_link', true)) {
-        $pro_url = add_query_arg(
-            [
-                'utm_source'   => 'plugin',
-                'utm_medium'   => 'row-meta',
-                'utm_campaign' => 'pro',
-            ],
-            RAPLSAICH_PRO_URL
-        );
+        $pro_url = raplsaich_utm_url(RAPLSAICH_PRO_URL, 'plugin-row');
         $plugin_meta[] = '<a href="' . esc_url($pro_url) . '" target="_blank" rel="noopener noreferrer">' .
             esc_html__('Pro', 'rapls-ai-chatbot') . '</a>';
     }
