@@ -267,6 +267,10 @@ class RAPLSAICH_Site_Crawler {
      * Mark a full crawl cycle as finished.
      */
     private function finish_crawl_cycle(array $results): void {
+        // Posts unpublished or given a password without a save reaching
+        // on_save_post() (a direct database change, an import).
+        RAPLSAICH_Content_Index::delete_non_public();
+
         delete_option(self::PROGRESS_KEY);
         $now = current_time('mysql');
         update_option('raplsaich_last_crawl', $now);
@@ -282,11 +286,19 @@ class RAPLSAICH_Site_Crawler {
     }
 
     /**
+     * Whether a post may be learned: anyone can read it without a password.
+     */
+    private function is_public_post(WP_Post $post): bool {
+        return $post->post_status === 'publish' && (string) $post->post_password === '';
+    }
+
+    /**
      * Index single post
      */
     public function index_post(WP_Post $post): string {
-        // Check if published
-        if ($post->post_status !== 'publish') {
+        // Only what every visitor can read. Remove what was learned before.
+        if (!$this->is_public_post($post)) {
+            RAPLSAICH_Content_Index::delete_by_post_id($post->ID);
             return 'skipped';
         }
 
@@ -411,6 +423,14 @@ class RAPLSAICH_Site_Crawler {
             return;
         }
 
+        // A post that is no longer public leaves the index whatever the
+        // settings below say: it may have been learned before Site Learning
+        // was turned off or before its type was removed from the targets.
+        if (!$this->is_public_post($post)) {
+            RAPLSAICH_Content_Index::delete_by_post_id($post_id);
+            return;
+        }
+
         // Check settings
         $settings = get_option('raplsaich_settings', []);
         if (empty($settings['crawler_enabled'])) {
@@ -434,12 +454,7 @@ class RAPLSAICH_Site_Crawler {
             return;
         }
 
-        // Index if published, delete otherwise
-        if ($post->post_status === 'publish') {
-            $this->index_post($post);
-        } else {
-            RAPLSAICH_Content_Index::delete_by_post_id($post_id);
-        }
+        $this->index_post($post);
     }
 
     /**

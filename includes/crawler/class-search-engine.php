@@ -773,6 +773,9 @@ class RAPLSAICH_Search_Engine {
             return [];
         }
 
+        // Answers may only use posts that are public right now.
+        $results = RAPLSAICH_Content_Index::filter_public($results ?: []);
+
         // Group by post_id (combine multiple chunks of same post)
         $grouped = $this->group_by_post($results);
 
@@ -842,6 +845,7 @@ class RAPLSAICH_Search_Engine {
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $results = $wpdb->get_results($sql, ARRAY_A);
+        $results = RAPLSAICH_Content_Index::filter_public($results ?: []);
         if (empty($results)) {
             return [];
         }
@@ -1253,6 +1257,7 @@ class RAPLSAICH_Search_Engine {
             $limit
         ), ARRAY_A);
 
+        $results = RAPLSAICH_Content_Index::filter_public($results ?: []);
         if (empty($results)) {
             return [];
         }

@@ -4,7 +4,7 @@ Contributors: rapls
 Tags: ai chatbot, rag, chatbot, chatgpt, mcp
 Requires at least: 6.3
 Tested up to: 7.2
-Stable tag: 1.25.4
+Stable tag: 1.25.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -267,6 +267,12 @@ You can disable these features in the plugin settings:
 
 == Changelog ==
 
+= 1.25.5 =
+* Fixed: Site Learning also learned password-protected posts, so the chatbot could use their text in an answer. Only posts that anyone can read are learned now, and password-protected posts learned earlier are removed when you update.
+* Fixed: a post that was learned and then unpublished stayed in the learned data if Site Learning had been turned off, or its post type removed from the targets, in the meantime. It is now removed whatever the settings are.
+* Fixed: when a post was saved, its shortcodes and blocks were read as the person saving it, so members-only text could be learned. They are now read as a visitor who is not logged in.
+* Changed: before learned pages are used in an answer, the chatbot checks that each post is still published and has no password.
+
 = 1.25.4 =
 * Fixed: the "Pro" link in this plugin's row on the Plugins screen opened the English download page whatever your language was. It went through an old address that was redirected.
 * Changed: every link to the Pro page now opens the page in Japanese when your own WordPress language is Japanese, and in English otherwise, without a redirect.
@@ -363,6 +369,9 @@ You can disable these features in the plugin settings:
 The changes in 1.20.5 and earlier are listed in the [1.20.5 readme](https://plugins.trac.wordpress.org/browser/rapls-ai-chatbot/tags/1.20.5/readme.txt).
 
 == Upgrade Notice ==
+
+= 1.25.5 =
+Password-protected posts are no longer learned or used in answers, and those learned earlier are removed when you update.
 
 = 1.25.4 =
 Links to the Pro page and the manuals open the right page for your language. Nothing changes in how the chatbot works.

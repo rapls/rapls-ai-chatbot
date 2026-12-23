@@ -132,6 +132,9 @@ class RAPLSAICH_Vector_Search {
             ARRAY_A
         );
 
+        // Answers may only use posts that are public right now.
+        $meta_rows = RAPLSAICH_Content_Index::filter_public($meta_rows ?: []);
+
         $scored = [];
         foreach ($meta_rows as $row) {
             $row_id = (int) $row['id'];

@@ -71,6 +71,56 @@ class RAPLSAICH_Content_Index {
     }
 
     /**
+     * Keep only the rows whose post anyone can read: published, without a
+     * password. Rows with post_id 0 are external pages and are kept.
+     *
+     * @param array $rows Rows with a post_id key.
+     * @return array
+     */
+    public static function filter_public(array $rows): array {
+        global $wpdb;
+
+        $ids = array_values(array_filter(array_unique(array_map('intval', array_column($rows, 'post_id')))));
+        if (empty($ids)) {
+            return $rows;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $public = $wpdb->get_col($wpdb->prepare(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- only %d placeholders
+            "SELECT ID FROM {$wpdb->posts} WHERE ID IN ({$placeholders}) AND post_status = 'publish' AND post_password = ''",
+            ...$ids
+        ));
+        $public = array_flip(array_map('intval', $public));
+
+        return array_values(array_filter($rows, function ($row) use ($public) {
+            $post_id = (int) ($row['post_id'] ?? 0);
+            return $post_id === 0 || isset($public[$post_id]);
+        }));
+    }
+
+    /**
+     * Delete the rows of posts that are no longer public: unpublished,
+     * password-protected or deleted. External pages (post_id 0) are kept.
+     */
+    public static function delete_non_public() {
+        global $wpdb;
+        $table = self::get_table_name();
+        if ($table === '') {
+            return false;
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        return $wpdb->query(
+            "DELETE i FROM `{$table}` i
+             LEFT JOIN {$wpdb->posts} p ON p.ID = i.post_id
+             WHERE i.post_id > 0
+             AND (p.ID IS NULL OR p.post_status <> 'publish' OR p.post_password <> '')"
+        );
+    }
+
+    /**
      * Delete by primary key (id)
      */
     public static function delete_by_id($id) {

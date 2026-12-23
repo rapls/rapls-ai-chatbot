@@ -77,6 +77,8 @@ class RAPLSAICH_Main {
             }
             require_once RAPLSAICH_PLUGIN_DIR . 'includes/class-activator.php';
             RAPLSAICH_Activator::upgrade();
+            // Versions before 1.25.5 also learned password-protected posts.
+            RAPLSAICH_Content_Index::delete_non_public();
         }
     }
 

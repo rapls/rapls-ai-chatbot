@@ -14,18 +14,27 @@ class RAPLSAICH_Content_Extractor {
      */
     public function extract(WP_Post $post): string {
         $content = $post->post_content;
-
-        // Process Gutenberg blocks
-        if (has_blocks($content)) {
-            $content = $this->process_blocks($content);
-        }
-
-        // Expand shortcodes in a safe context (disable side-effect-prone shortcodes during crawl)
         $is_crawling = defined('RAPLSAICH_CRAWLING') && RAPLSAICH_CRAWLING;
-        if (!$is_crawling) {
-            $content = do_shortcode($content);
-        } else {
-            $content = strip_shortcodes($content);
+
+        // Render as a logged-out visitor. On save the current user is the
+        // editor, and members-only blocks and shortcodes would output text
+        // that visitors cannot see.
+        $user_id = $is_crawling ? 0 : get_current_user_id();
+        if ($user_id) {
+            wp_set_current_user(0);
+        }
+        try {
+            // Process Gutenberg blocks
+            if (has_blocks($content)) {
+                $content = $this->process_blocks($content);
+            }
+
+            // Expand shortcodes in a safe context (disable side-effect-prone shortcodes during crawl)
+            $content = $is_crawling ? strip_shortcodes($content) : do_shortcode($content);
+        } finally {
+            if ($user_id) {
+                wp_set_current_user($user_id);
+            }
         }
 
         // Check if enhanced extraction is enabled (Pro feature)
